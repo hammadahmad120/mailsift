@@ -34,6 +34,13 @@ export const FIELD_DOCS: readonly FieldDoc[] = [
     notes: 'All words must appear in the subject, any order. Not a phrase match.',
   },
   {
+    field: 'subject_any',
+    type: 'string[]',
+    becomes: '`(subject:(a b) OR subject:(c d))`',
+    notes:
+      'At least one phrase must match the subject. Inside one phrase all words must appear, any order. Use for the different ways people word the same subject.',
+  },
+  {
     field: 'from',
     type: 'string',
     becomes: '`from:(words)`',
@@ -165,7 +172,7 @@ export function renderSearchSyntax(options: SearchSyntaxOptions): string {
   lines.push('## Rules');
   lines.push('');
   lines.push(
-    `- At least one narrowing field is required: subject, from, to, keywords, any_keywords, after, before, label or raw_query. ` +
+    `- At least one narrowing field is required: subject, subject_any, from, to, keywords, any_keywords, after, before, label or raw_query. ` +
       'Otherwise the call fails with `QUERY_EMPTY`. `has_attachment` and `attachment_types` alone are not enough.',
   );
   lines.push(

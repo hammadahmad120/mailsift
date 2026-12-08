@@ -140,6 +140,7 @@ describe('createServer', () => {
       'page_token',
       'raw_query',
       'subject',
+      'subject_any',
       'to',
     ]);
     expect(search.inputSchema.required ?? []).toEqual([]);
@@ -248,6 +249,7 @@ const searchResult: SearchResult = {
       message_id: '18f3a9c0ffee0001',
       thread_id: '18f3a9c0ffee0001',
       date: '2026-10-14T05:30:00.000Z',
+      received_at: '2026-10-14T05:30:02.000Z',
       from: 'Alice Example <alice@example.com>',
       to: ['me@example.com'],
       subject: 'Plain text message',
@@ -310,6 +312,7 @@ describe('search_mail', () => {
       name: 'search_mail',
       arguments: {
         subject: ' Node ',
+        subject_any: ['', '  '],
         from: '',
         to: '   ',
         keywords: ['', ' remote '],

@@ -317,6 +317,7 @@ describe('mail://search-syntax', () => {
     expect(contents[0]).toMatchObject({ uri: SEARCH_SYNTAX_URI, mimeType: 'text/markdown' });
     const fields: Array<keyof SearchFilters> = [
       'subject',
+      'subject_any',
       'from',
       'to',
       'keywords',
@@ -348,7 +349,7 @@ describe('renderSearchSyntax', () => {
   it('documents exactly the SearchFilters fields, once each', () => {
     const documented = FIELD_DOCS.map((f) => f.field);
     expect(new Set(documented).size).toBe(documented.length);
-    expect(documented.length).toBe(11);
+    expect(documented.length).toBe(12);
   });
 
   it('derives every example query from buildQuery so they cannot drift', () => {

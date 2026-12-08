@@ -139,11 +139,12 @@ Where the mail token comes from in this setup: your app holds the user's Google 
 
 ### Filters
 
-`search_mail` and `collect_mail` take the same filter object. Every field is optional, but at least one of `subject`, `from`, `to`, `keywords`, `any_keywords`, `after`, `before`, `label` or `raw_query` must be set.
+`search_mail` and `collect_mail` take the same filter object. Every field is optional, but at least one of `subject`, `subject_any`, `from`, `to`, `keywords`, `any_keywords`, `after`, `before`, `label` or `raw_query` must be set.
 
 | Field              | Meaning                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------ |
 | `subject`          | Words that must appear in the subject                                                                  |
+| `subject_any`      | Subject phrases where at least one must match; inside a phrase all words must appear                   |
 | `from`, `to`       | An address, a domain, or a name fragment                                                               |
 | `keywords`         | Words that must all appear anywhere in the message                                                     |
 | `any_keywords`     | Words where at least one must appear                                                                   |
@@ -153,7 +154,7 @@ Where the mail token comes from in this setup: your app holds the user's Google 
 | `label`            | A Gmail label name                                                                                     |
 | `raw_query`        | Gmail search syntax appended as is, for anything the fields do not cover                               |
 
-Spam and trash are always excluded. The reply includes `query_used`, the exact Gmail query that ran, so you can see what the filters became. The resource `mail://search-syntax` documents all of this with worked examples and is generated from the same code, so it never drifts.
+Spam and trash are always excluded. A `search_mail` item carries two times: `date`, which the sender's mail program wrote, and `received_at`, when the mailbox received the message. The reply includes `query_used`, the exact Gmail query that ran, so you can see what the filters became. The resource `mail://search-syntax` documents all of this with worked examples and is generated from the same code, so it never drifts.
 
 ### The Document shape
 

@@ -19,7 +19,7 @@ The phase-by-phase task breakdown with a verify step per task is in [tasks.md](t
 
 ## Current state of the code
 
-Phases 0 to 5 are complete; phase 6 in progress. Six tools, two resources, two resource templates, three prompts, two transports, one provider. `npm run check` is green (348 tests, all offline).
+Phases 0 to 5 are complete; phase 6 in progress. Six tools, two resources, two resource templates, three prompts, two transports, one provider. `npm run check` is green (354 tests, all offline).
 
 **Config, errors, logging**
 
@@ -38,7 +38,7 @@ Phases 0 to 5 are complete; phase 6 in progress. Six tools, two resources, two r
 
 - `types.ts`: `Document`, `SearchFilters`, `SearchResult`, `MessageIdPage`, `MailboxProfile`, `RawMessage`, and the six-method `MailProvider` (`getProfile`, `listMessageIds`, `search`, `getMessage`, `getThread`, `getAttachment`).
 - `gmail/client.ts`: GET-only `fetch` client, explicit path allow-list (`profile`, `messages`, `messages/{id}`, `threads/{id}`, `messages/{id}/attachments/{id}`), write verbs refused by name, timeout, status mapping, retries on 429/5xx with `Retry-After`.
-- `gmail/query-builder.ts`: pure `buildQuery(filters)` to a Gmail `q` string, sanitised, `-in:spam -in:trash` always, `QUERY_EMPTY` and `RANGE_TOO_WIDE`.
+- `gmail/query-builder.ts`: pure `buildQuery(filters)` to a Gmail `q` string, sanitised, `-in:spam -in:trash` always, `QUERY_EMPTY` and `RANGE_TOO_WIDE`. `subject_any` (2026-12-08) becomes one `subject:(words)` group per phrase, joined with `OR`.
 - `gmail/mime.ts`: pure payload helpers (`findBodyPart`, `decodeBase64Url`, `readHeaders`, `listAttachments`, `walkParts`).
 - `gmail/provider.ts`: all six methods real. `search` lists ids then fetches `fetchConcurrency` at a time; `getThread` oldest first; `getAttachment` bytes only. Gmail attachment ids change on every read, so tools resolve attachments from a fresh read.
 
@@ -69,14 +69,14 @@ Phases 0 to 5 are complete; phase 6 in progress. Six tools, two resources, two r
 **Resources (`src/resources/`, one file each)**
 
 - `profile.ts`: `mail://profile`, `application/json`, same data as the tool, read through `withMailboxOrThrow`.
-- `search-syntax.ts`: `mail://search-syntax`, `text/markdown`, pure `renderSearchSyntax({ maxRangeDays, now? })` rendered on every read: a table from `FIELD_DOCS` (eleven `SearchFilters` fields, type, Gmail syntax, notes), the rules (required field, range cap from config, spam and trash excluded, paging), six `EXAMPLES` whose Gmail query lines are produced by `buildQuery`. No credentials.
+- `search-syntax.ts`: `mail://search-syntax`, `text/markdown`, pure `renderSearchSyntax({ maxRangeDays, now? })` rendered on every read: a table from `FIELD_DOCS` (twelve `SearchFilters` fields, type, Gmail syntax, notes), the rules (required field, range cap from config, spam and trash excluded, paging), six `EXAMPLES` whose Gmail query lines are produced by `buildQuery`. No credentials.
 - `message.ts`: template `mail://message/{message_id}`, `text/markdown`. One `getMessage`, `toDocument` with the server's `maxMessageChars`, attachments listed only, `documentToMarkdown`. No `list` callback.
 - `thread.ts`: template `mail://thread/{thread_id}`, `text/markdown`. One `getThread`, every message through `toDocument`, `threadToMarkdown` (oldest first, numbered sections).
 - `variables.ts`: `templateVariable(variables, name)`, one non-empty string out of a matched template or `NOT_FOUND`.
 
 **Prompts (`src/prompts/`, one file each, no mailbox access)**
 
-- `build-mail-query.ts`: `build_mail_query(request, today, default_window_days)`, all required strings. One user message: the request, today, the window, the eleven filter fields, "never invent a sender", range cap from config, "say what is missing".
+- `build-mail-query.ts`: `build_mail_query(request, today, default_window_days)`, all required strings. One user message: the request, today, the window, the twelve filter fields, "never invent a sender", range cap from config, "say what is missing".
 - `collect-for-brief.ts`: `collect_for_brief(brief, hints?)`. The workflow: read `mail://search-syntax`, `search_mail`, refine at most `MAX_REFINEMENTS` (2) times (narrow over `MAX_COLLECT_MESSAGES`, widen under `MIN_USEFUL_RESULTS` (3)), `collect_mail` once, stop, report; still unsure after two: report and ask one question.
 - `explain-results.ts`: `explain_results()`, no arguments. Plain-words summary of the last `collect_mail` reply: found and returned counts, skipped grouped by reason, query used, one next step, under 150 words.
 
@@ -94,5 +94,7 @@ Phases 0 to 5 are complete; phase 6 in progress. Six tools, two resources, two r
 - `npm audit` reports a moderate finding in `sprintf-js` via `argparse`, pulled in by `mammoth`'s CLI. The server never uses mammoth's CLI. The only automated fix downgrades mammoth to a 2014 release, so it is left as is. Re-check when mammoth updates its `argparse` dependency.
 
 ## Next step
+
+Task 6.8 (`subject_any` filter, `received_at` on a search item) is built and tested (2026-12-08), awaiting its manual check over HTTP before it is ticked. A search item now carries `received_at`, the arrival time Gmail set, beside the `Date` header's `date`.
 
 Task 6.7 (`collect_mail` batch bookmark `after_message_id` / `next_after_message_id`) is built and tested (2026-11-05), awaiting the manual check in Inspector before it is ticked. Task 6.5 (npm publish setup) is deferred by the user on 2026-11-03 until an npm account exists; the README's `npx mailsift` lines assume it. Task 6.6 (release tag) depends on it. Open items on the MCP side are listed under Known issues.

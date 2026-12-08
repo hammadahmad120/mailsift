@@ -40,7 +40,7 @@ export function renderBuildMailQuery(args: BuildMailQueryArgs, maxRangeDays: num
     `Default window: ${args.default_window_days} days`,
     '',
     'Rules:',
-    `- Read the ${SEARCH_SYNTAX_URI} resource first. Use only the fields it lists: subject, from, to, keywords, any_keywords, after, before, has_attachment, attachment_types, label, raw_query.`,
+    `- Read the ${SEARCH_SYNTAX_URI} resource first. Use only the fields it lists: subject, subject_any, from, to, keywords, any_keywords, after, before, has_attachment, attachment_types, label, raw_query.`,
     '- Prefer facts over guesses: words likely to be in the subject, a sender address or domain the request states, dates, attachment types.',
     '- Never invent a sender. If the request does not name one, leave from empty.',
     `- Resolve relative dates from today. If the request names no dates, set after to today minus the default window. after is inclusive, before is exclusive, both YYYY-MM-DD, and the range may be at most ${maxRangeDays} days.`,

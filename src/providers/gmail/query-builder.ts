@@ -123,6 +123,9 @@ export function buildQuery(filters: SearchFilters, options: QueryOptions): strin
   const parts: string[] = [];
 
   const subject = group('subject', filters.subject ?? '');
+  const subjectAny = (filters.subject_any ?? [])
+    .map((phrase) => group('subject', phrase))
+    .filter((g) => g !== '');
   const from = group('from', filters.from ?? '');
   const to = group('to', filters.to ?? '');
   const keywords = terms(filters.keywords);
@@ -134,6 +137,7 @@ export function buildQuery(filters: SearchFilters, options: QueryOptions): strin
 
   const narrowing =
     subject !== '' ||
+    subjectAny.length > 0 ||
     from !== '' ||
     to !== '' ||
     keywords.length > 0 ||
@@ -150,6 +154,8 @@ export function buildQuery(filters: SearchFilters, options: QueryOptions): strin
   checkRange(after, before, options);
 
   if (subject) parts.push(subject);
+  if (subjectAny.length === 1) parts.push(subjectAny[0] as string);
+  else if (subjectAny.length > 1) parts.push(`(${subjectAny.join(' OR ')})`);
   if (from) parts.push(from);
   if (to) parts.push(to);
   parts.push(...keywords);

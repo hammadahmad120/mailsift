@@ -204,6 +204,7 @@ describe('GmailProvider.search', () => {
       message_id: '18f3a9c0ffee0001',
       thread_id: '18f3a9c0ffee0001',
       date: '2026-10-14T05:30:00.000Z',
+      received_at: '2026-10-14T05:30:00.000Z',
       from: 'Alice Example <alice@example.com>',
       to: ['"Doe, Jane" <jane@example.com>', 'me@example.com'],
       subject: 'Plain text message',
@@ -213,6 +214,28 @@ describe('GmailProvider.search', () => {
     });
     expect(first).not.toHaveProperty('body');
     expect(first).not.toHaveProperty('text');
+  });
+
+  it('received_at is the arrival time Gmail set, whatever the Date header says', async () => {
+    // Arrived three days after the time the sender's mail program wrote.
+    const late = { ...(plain as object), internalDate: '1792215000000' };
+    const noArrivalTime = { ...(plain as object) } as { internalDate?: string };
+    delete noArrivalTime.internalDate;
+    const client = fakeClient({
+      messages: { messages: [{ id: 'a' }, { id: 'b' }] },
+      'messages/a': late,
+      'messages/b': noArrivalTime,
+    });
+
+    const result = await new GmailProvider({ client, now }).search(
+      { subject: 'x' },
+      { page_size: 5 },
+    );
+
+    expect(result.items[0]?.date).toBe('2026-10-14T05:30:00.000Z');
+    expect(result.items[0]?.received_at).toBe('2026-10-17T05:30:00.000Z');
+    expect(result.items[1]?.date).toBe('2026-10-14T05:30:00.000Z');
+    expect(result.items[1]?.received_at).toBe('');
   });
 
   it('every item carries a Gmail link in the documented format', async () => {

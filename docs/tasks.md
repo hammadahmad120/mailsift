@@ -280,6 +280,12 @@ Goal: a complete MCP server and a repo someone else can use.
   - Files: `src/tools/collect-mail.ts`, `test/server.test.ts`, `docs/design-brief.md` 8.4, `README.md`, `docs/decisions.md`.
   - Verify: test with a fake provider of 30 messages, `oldest_first`, `max_messages: 10`: three calls chained by `next_after_message_id` return ids 1-10, 11-20, 21-30 and the third has `null`; the same for `newest_first`; an unknown bookmark is `NOT_FOUND`. Manual: in Inspector, collect 5 oldest on one subject, pass the bookmark, see the next 5.
 
+- [ ] **6.8 `subject_any` filter and `received_at` on a search item** (added 2026-12-08; independent of 6.5 to 6.7)
+  - Why: a caller that looks for one kind of mail under several subject wordings had to run one search per wording and join the results itself, or write the "or" as `raw_query`, which is not sanitised. And a search item carried only the `Date` header, which the sender's mail program writes: a wrong clock on the sender's side put a message at the wrong place in time.
+  - Build: new optional filter `subject_any` (string[]). Each phrase becomes its own `subject:(words)` group; several are joined as `(subject:(a b) OR subject:(c d))`, one needs no group. Every phrase goes through the same sanitising as `subject`. It counts as a narrowing filter. `search_mail` and `collect_mail` both take it, because they share the filter inputs. A search item gains `received_at`: the provider's own arrival time (Gmail `internalDate`) as ISO 8601, `''` when the provider gave none. `date` is unchanged. The Document shape (brief section 9) is not touched.
+  - Files: `src/providers/types.ts`, `src/providers/gmail/query-builder.ts`, `src/providers/gmail/provider.ts`, `src/tools/search-mail.ts`, `src/resources/search-syntax.ts`, `src/prompts/build-mail-query.ts`, `test/query-builder.test.ts`, `test/gmail-provider.test.ts`, `test/server.test.ts`, `test/resources.test.ts`, `test/prompts.test.ts`, `docs/design-brief.md` 8.1, `README.md`, `docs/decisions.md`.
+  - Verify: `npm run check` green. Manual: over HTTP, `search_mail` with `subject_any` of two phrases that each match different messages returns both sets once, `query_used` shows the `OR` group, and every item has a `received_at`.
+
 ---
 
 ## Phase 7 — Later, only when asked

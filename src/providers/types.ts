@@ -17,6 +17,8 @@ export type AttachmentType = (typeof ATTACHMENT_TYPES)[number];
 /** Facts to filter on. All optional, but at least one must be set (or raw_query). */
 export interface SearchFilters {
   subject?: string;
+  /** Subject phrases where at least one must match (OR). Inside one phrase all words must appear. */
+  subject_any?: string[];
   from?: string;
   to?: string;
   /** Words that must all appear (AND). */
@@ -53,8 +55,10 @@ export interface AttachmentMeta {
 export interface SearchResultItem {
   message_id: string;
   thread_id: string;
-  /** ISO 8601. */
+  /** ISO 8601. The `Date` header, written by the sender's mail program. */
   date: string;
+  /** ISO 8601. When the mailbox received the message, set by the provider. '' when unknown. */
+  received_at: string;
   from: string;
   to: string[];
   subject: string;

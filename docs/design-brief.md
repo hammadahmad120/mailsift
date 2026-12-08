@@ -114,6 +114,7 @@ Input (all optional except at least one filter or `raw_query`):
 | Field              | Type                                          | Notes                                                                              |
 | ------------------ | --------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `subject`          | string                                        | Subject contains                                                                   |
+| `subject_any`      | string[]                                      | Subject phrases where at least one must match (added 2026-12-08, see decisions.md) |
 | `from`             | string                                        | Sender address or name                                                             |
 | `to`               | string                                        | Recipient address                                                                  |
 | `keywords`         | string[]                                      | Words that must appear (body or subject), combined with AND                        |
@@ -129,6 +130,8 @@ Input (all optional except at least one filter or `raw_query`):
 
 Rules: date range wider than `MAX_RANGE_DAYS` (default 365) is rejected with `RANGE_TOO_WIDE`. Spam and trash are excluded always.
 
+`date` is the `Date` header, written by the sender's mail program. `received_at` is the time the mailbox received the message, set by the provider (added 2026-12-08, see decisions.md).
+
 Output:
 
 ```
@@ -141,6 +144,7 @@ Output:
       "message_id": "18f…",
       "thread_id": "18f…",
       "date": "2026-09-14T08:12:00Z",
+      "received_at": "2026-09-14T08:12:03Z",
       "from": "Jane Doe <jane@example.com>",
       "to": ["hiring@example.com"],
       "subject": "Application for Senior Node Developer",

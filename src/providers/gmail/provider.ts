@@ -14,7 +14,13 @@ import type {
 } from '../types.js';
 import type { GmailClient } from './client.js';
 import type { GmailMessage } from './mime.js';
-import { decodeBase64UrlBytes, findBodyPart, listAttachments, readHeaders } from './mime.js';
+import {
+  decodeBase64UrlBytes,
+  findBodyPart,
+  listAttachments,
+  readHeaders,
+  toIsoDate,
+} from './mime.js';
 import { buildQuery } from './query-builder.js';
 
 /** Shape of Gmail's `users.getProfile` response. */
@@ -228,6 +234,8 @@ function toSearchItem(message: GmailMessage): SearchResultItem {
     message_id: id,
     thread_id: requireId(message, 'threadId'),
     date: headers.date,
+    // Gmail's own arrival time. The sender cannot set it, unlike the `Date` header.
+    received_at: toIsoDate(undefined, message.internalDate),
     from: headers.from,
     to: headers.to,
     subject: headers.subject,

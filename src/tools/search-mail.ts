@@ -20,6 +20,9 @@ const words = (what: string) => z.array(z.string()).optional().describe(what);
 
 export const searchMailInput = {
   subject: optionalText('Words that must all appear in the subject.'),
+  subject_any: words(
+    'Subject phrases where at least one must match (OR). Inside one phrase all words must appear.',
+  ),
   from: optionalText('Sender address or name.'),
   to: optionalText('Recipient address or name.'),
   keywords: words('Words that must all appear anywhere in the message (AND).'),
@@ -59,6 +62,7 @@ export function toSearchCall(
     if (value !== undefined) filters[key] = value;
   };
   set('subject', present(args.subject));
+  set('subject_any', presentList(args.subject_any));
   set('from', present(args.from));
   set('to', present(args.to));
   set('keywords', presentList(args.keywords));
@@ -85,7 +89,7 @@ export function registerSearchMail(server: McpServer, deps: ServerDeps): void {
       title: 'Search mail',
       description:
         'Find messages by subject, sender, recipient, keywords, dates, attachments or label. ' +
-        'Returns metadata only (ids, date, from, to, subject, snippet, attachment names, link), ' +
+        'Returns metadata only (ids, date, received_at, from, to, subject, snippet, attachment names, link), ' +
         'never message bodies. Give at least one filter. ' +
         `Pages of up to ${deps.config.limits.maxPageSize}; pass next_page_token to continue. ` +
         `Date ranges wider than ${deps.config.limits.maxRangeDays} days are rejected. ` +

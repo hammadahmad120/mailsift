@@ -36,6 +36,16 @@ describe('buildQuery: one field at a time', () => {
     expect(core({ subject: 'Node developer' })).toBe('subject:(Node developer)');
   });
 
+  it('subject_any -> (subject:(a b) OR subject:(c d)), one group per phrase', () => {
+    expect(core({ subject_any: ['Node developer', 'backend engineer'] })).toBe(
+      '(subject:(Node developer) OR subject:(backend engineer))',
+    );
+  });
+
+  it('subject_any with one phrase needs no OR group', () => {
+    expect(core({ subject_any: ['Node developer'] })).toBe('subject:(Node developer)');
+  });
+
   it('from -> from:(value)', () => {
     expect(core({ from: 'alice@example.com' })).toBe('from:(alice@example.com)');
   });
@@ -104,6 +114,7 @@ describe('buildQuery: whole query', () => {
     expect(
       q({
         subject: 'Node',
+        subject_any: ['developer', 'engineer'],
         from: 'alice@example.com',
         keywords: ['remote'],
         any_keywords: ['senior', 'lead'],
@@ -115,7 +126,7 @@ describe('buildQuery: whole query', () => {
         raw_query: 'larger:10K',
       }),
     ).toBe(
-      'subject:(Node) from:(alice@example.com) remote {senior lead} after:2026/09/01 before:2026/10/01 has:attachment filename:pdf label:Inbox larger:10K -in:spam -in:trash',
+      'subject:(Node) (subject:(developer) OR subject:(engineer)) from:(alice@example.com) remote {senior lead} after:2026/09/01 before:2026/10/01 has:attachment filename:pdf label:Inbox larger:10K -in:spam -in:trash',
     );
   });
 });
@@ -135,6 +146,17 @@ describe('buildQuery: escaping', () => {
     expect(core({ any_keywords: ['x} in:anywhere {y'] })).toBe('"x in:anywhere y"');
   });
 
+  it('strips brackets and quotes from every subject_any phrase', () => {
+    expect(core({ subject_any: ['a) OR from:(me', '"quoted" words'] })).toBe(
+      '(subject:(a OR from: me) OR subject:(quoted words))',
+    );
+  });
+
+  it('drops blank subject_any phrases, and a group of one needs no OR', () => {
+    expect(core({ subject_any: ['', '  ', 'report'] })).toBe('subject:(report)');
+    expect(core({ subject: 'x', subject_any: ['', ' ', '()'] })).toBe('subject:(x)');
+  });
+
   it('ignores blank values and empty arrays', () => {
     expect(core({ subject: 'x', from: '   ', keywords: [], any_keywords: ['', ' '] })).toBe(
       'subject:(x)',
@@ -145,6 +167,11 @@ describe('buildQuery: escaping', () => {
 describe('buildQuery: errors', () => {
   it('throws QUERY_EMPTY with no filters', () => {
     expect(codeOf(() => q({}))).toBe('QUERY_EMPTY');
+  });
+
+  it('subject_any alone counts as a narrowing filter, blank phrases do not', () => {
+    expect(q({ subject_any: ['report'] })).toBe(`subject:(report) ${ALWAYS_EXCLUDED}`);
+    expect(codeOf(() => q({ subject_any: ['', '  '], has_attachment: true }))).toBe('QUERY_EMPTY');
   });
 
   it('throws QUERY_EMPTY when only blank values are given', () => {

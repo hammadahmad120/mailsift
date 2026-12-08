@@ -133,6 +133,7 @@ describe(BUILD_MAIL_QUERY, () => {
     );
     for (const field of [
       'subject',
+      'subject_any',
       'from',
       'to',
       'keywords',
